@@ -1,0 +1,82 @@
+name: ClassMicRecorder
+options:
+  bundleIdPrefix: com.sjtu
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  ClassMicRecorder:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ClassMicRecorder
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sjtu.classmic
+        PRODUCT_NAME: ClassMicRecorder
+        INFOPLIST_FILE: ClassMicRecorder/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        ARCHS[sdk=iphoneos*]: arm64
+        "CODE_SIGNING_ALLOWED[sdk=iphoneos*]": NO
+        "CODE_SIGNING_REQUIRED[sdk=iphoneos*]": NO
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+      configs:
+        Debug:
+          ENABLE_TESTABILITY: YES
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: -O
+
+  ClassMicRecorderTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ClassMicRecorderTests
+    dependencies:
+      - target: ClassMicRecorder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sjtu.classmic.tests
+        PRODUCT_NAME: ClassMicRecorderTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ClassMicRecorder.app/ClassMicRecorder"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        "CODE_SIGNING_ALLOWED[sdk=iphoneos*]": NO
+        "CODE_SIGNING_REQUIRED[sdk=iphoneos*]": NO
+
+schemes:
+  ClassMicRecorder:
+    build:
+      targets:
+        ClassMicRecorder: all
+        ClassMicRecorderTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ClassMicRecorderTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

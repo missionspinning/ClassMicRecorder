@@ -1,0 +1,174 @@
+name: Build ClassMicRecorder
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Select build target"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - android
+          - ios
+
+jobs:
+  build-android:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'android'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Run unit tests and build Debug APK
+        working-directory: android
+        run: gradle :app:testDebugUnitTest :app:assembleDebug --no-daemon
+
+      - name: Build self-signed Release APK
+        working-directory: android
+        run: |
+          keytool -genkeypair -v \
+            -keystore ci-release.keystore \
+            -alias classmic \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 3650 \
+            -storepass classmic123 \
+            -keypass classmic123 \
+            -dname "CN=ClassMicRecorder, OU=SJTU, O=ClassMic, L=Shanghai, S=Shanghai, C=CN"
+          gradle :app:assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$PWD/ci-release.keystore" \
+            -Pandroid.injected.signing.store.password=classmic123 \
+            -Pandroid.injected.signing.key.alias=classmic \
+            -Pandroid.injected.signing.key.password=classmic123
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+          mkdir -p ../dist/android
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/android/ClassMicRecorder-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk ../dist/android/ClassMicRecorder-release-signed.apk
+          rm -f ci-release.keystore
+
+      - name: Upload Android APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClassMicRecorder-android-apk
+          path: dist/android/*.apk
+          if-no-files-found: error
+
+  build-ios:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'ios'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Run iOS Simulator unit tests
+        working-directory: ios
+        run: |
+          SIM_ID=$(python3 -c '
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          def ver_key(v):
+              return tuple(int(x) for x in v.split(".") if x.isdigit())
+          ios_runtimes = sorted(
+              [r for r in data.get("runtimes", []) if r.get("isAvailable") and "iOS" in r.get("name", "")],
+              key=lambda r: ver_key(r.get("version", "0")),
+              reverse=True,
+          )
+          for rt in ios_runtimes:
+              for dev in data.get("devices", {}).get(rt["identifier"], []):
+                  if dev.get("isAvailable") and "iPhone" in dev.get("name", ""):
+                      print(dev["udid"])
+                      sys.exit(0)
+          for key, devs in data.get("devices", {}).items():
+              if "iOS" in key:
+                  for dev in devs:
+                      if dev.get("isAvailable") and "iPhone" in dev.get("name", ""):
+                          print(dev["udid"])
+                          sys.exit(0)
+          sys.exit(1)
+          ')
+          if [ -z "$SIM_ID" ]; then
+            echo "Error: no available iPhone simulator found" >&2
+            exit 1
+          fi
+          echo "Using simulator ID: $SIM_ID"
+          xcodebuild test \
+            -project ClassMicRecorder.xcodeproj \
+            -scheme ClassMicRecorder \
+            -destination "platform=iOS Simulator,id=$SIM_ID"
+
+      - name: Build unsigned Release app and package IPA
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project ClassMicRecorder.xcodeproj \
+            -scheme ClassMicRecorder \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build_out" \
+            build
+          test -d build_out/ClassMicRecorder.app
+          rm -rf Payload
+          mkdir -p Payload ../dist/ios
+          cp -R build_out/ClassMicRecorder.app Payload/
+          zip -r -y ../dist/ios/ClassMicRecorder-unsigned.ipa Payload
+
+      - name: Upload iOS unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClassMicRecorder-ios-ipa
+          path: dist/ios/ClassMicRecorder-unsigned.ipa
+          if-no-files-found: error
+
+  test-desktop-asr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install desktop-asr dependencies
+        working-directory: desktop-asr
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run desktop-asr unit tests
+        working-directory: desktop-asr
+        run: pytest -v

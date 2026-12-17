@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">课堂拾音</string>
+    <string name="notification_channel_name">课堂录音后台保活</string>
+    <string name="notification_channel_desc">锁屏与切后台时持续进行双轨降噪录音</string>
+</resources>

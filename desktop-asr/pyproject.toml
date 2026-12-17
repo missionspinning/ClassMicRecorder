@@ -1,0 +1,40 @@
+[project]
+name = "classmic-desktop-asr"
+version = "0.1.0"
+description = "Offline classroom audio enhancement and RTX 4090 Whisper large-v3 transcription toolkit for ClassMicRecorder"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "av>=12.0.0",
+    "faster-whisper>=1.1.0",
+    "nvidia-cublas-cu12>=12.4.5.8,<12.9; sys_platform == 'win32'",
+    "nvidia-cudnn-cu12>=9.1.0.70,<9.11; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+cuda = [
+    "nvidia-cublas-cu12>=12.4.5.8,<12.9",
+    "nvidia-cudnn-cu12>=9.1.0.70,<9.11",
+]
+deepfilternet = [
+    "deepfilternet>=0.5.6",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+classmic-enhance = "audio_enhance:main"
+classmic-transcribe = "transcribe_lecture:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["audio_enhance", "transcribe_lecture"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

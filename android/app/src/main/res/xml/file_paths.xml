@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path
+        name="classmic_recordings"
+        path="Music/ClassMic/" />
+    <external-files-path
+        name="all_music"
+        path="Music/" />
+    <files-path
+        name="internal_classmic"
+        path="ClassMic/" />
+</paths>

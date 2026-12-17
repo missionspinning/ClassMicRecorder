@@ -1,0 +1,52 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+*.log
+
+# ASR local test outputs & audio samples
+*.wav
+*.m4a
+*.mp3
+*.flac
+*.ogg
+*.opus
+transcripts/
+*_enhanced.wav
+*_obsidian_draft.md
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+android/*.iml
+android/.cxx/
+android/captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# iOS / Xcode / XcodeGen
+ios/*.xcodeproj/
+ios/build/
+ios/build_out/
+ios/DerivedData/
+ios/Payload/
+*.ipa
+*.xcarchive
+*.xcuserstate
+xcuserdata/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
