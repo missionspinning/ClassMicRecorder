@@ -57,11 +57,15 @@ def main() -> None:
 
     source_data = json.loads(args.source_json.read_text(encoding="utf-8"))
     owner, repo_name = args.repo.split("/", 1)
-    pages_source_url = f"https://{owner.lower()}.github.io/{repo_name}/source.json"
+    pages_base_url = f"https://{owner.lower()}.github.io/{repo_name}"
+    pages_source_url = f"{pages_base_url}/source.json"
+    pages_icon_url = f"{pages_base_url}/icon.png"
     source_data["sourceURL"] = pages_source_url
+    source_data["iconURL"] = pages_icon_url
     source_data["website"] = f"https://github.com/{args.repo}"
 
     app = source_data["apps"][0]
+    app["iconURL"] = pages_icon_url
 
     if args.ipa:
         if not args.tag:
@@ -114,6 +118,10 @@ def main() -> None:
     (args.site_dir / "source.json").write_text(formatted_json, encoding="utf-8")
     (args.site_dir / "altstore-source.json").write_text(formatted_json, encoding="utf-8")
     (args.site_dir / ".nojekyll").write_text("", encoding="utf-8")
+
+    icon_src = Path("ios/ClassMicRecorder/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png")
+    if icon_src.exists():
+        shutil.copy2(icon_src, args.site_dir / "icon.png")
 
     if args.web_template.exists():
         html = args.web_template.read_text(encoding="utf-8")

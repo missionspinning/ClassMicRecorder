@@ -5,7 +5,7 @@
   "subtitle": "高校大教室远场双轨降噪录音源",
   "description": "提供面向 iPhone 的课堂双轨降噪录音应用 ClassMicRecorder（课堂拾音）自动更新源。主轨保留高通滤波远场细节供 Whisper 转录，辅轨实时频域谱减与动态平衡供耳机回听。",
   "sourceURL": "https://missionspinning.github.io/ClassMicRecorder/source.json",
-  "iconURL": "https://raw.githubusercontent.com/missionspinning/ClassMicRecorder/main/ios/ClassMicRecorder/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+  "iconURL": "https://missionspinning.github.io/ClassMicRecorder/icon.png",
   "website": "https://github.com/missionspinning/ClassMicRecorder",
   "tintColor": "#2563EB",
   "featuredApps": [
@@ -18,7 +18,7 @@
       "developerName": "missionspinning",
       "subtitle": "大教室远场双轨降噪录音工具",
       "localizedDescription": "专为大教室远场授课设计的双轨录音工具。\n\n• 主轨（转录高保真轨）：100 Hz 二阶 Butterworth 高通滤波 + 平滑防削波限幅，滤除空调与桌面低频干扰并完整保留远处人声细节。\n• 辅轨（清晰回听轨）：120 Hz 高通 + 人声双段均衡 + vDSP 512 点自适应维纳谱减 + 温和自动增益压缩。\n• 硬件指向性控制：支持 measurement / videoRecording 会话模式、前后底麦切换及心形指向收音，支持后台录制与系统“文件”应用直接导出。",
-      "iconURL": "https://raw.githubusercontent.com/missionspinning/ClassMicRecorder/main/ios/ClassMicRecorder/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "iconURL": "https://missionspinning.github.io/ClassMicRecorder/icon.png",
       "tintColor": "#2563EB",
       "category": "utilities",
       "version": "1.0.0",
