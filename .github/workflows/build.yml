@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "README.md"
+      - "altstore-source.json"
+      - "scripts/**"
+      - ".github/workflows/pages.yml"
     tags:
       - "v*"
   workflow_dispatch:
@@ -131,6 +136,11 @@ jobs:
       - name: Build unsigned Release app and package IPA
         working-directory: ios
         run: |
+          EXTRA_VER_ARGS=()
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_VER="${GITHUB_REF_NAME#v}"
+            EXTRA_VER_ARGS=("MARKETING_VERSION=${TAG_VER}" "CURRENT_PROJECT_VERSION=${GITHUB_RUN_NUMBER}")
+          fi
           xcodebuild \
             -project ClassMicRecorder.xcodeproj \
             -scheme ClassMicRecorder \
@@ -141,6 +151,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CONFIGURATION_BUILD_DIR="$PWD/build_out" \
+            "${EXTRA_VER_ARGS[@]}" \
             build
           test -d build_out/ClassMicRecorder.app
           rm -rf Payload
@@ -175,3 +186,85 @@ jobs:
       - name: Run desktop-asr unit tests
         working-directory: desktop-asr
         run: pytest -v
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - build-android
+      - build-ios
+      - test-desktop-asr
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main branch for source update
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download built Android and iOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              artifacts/ClassMicRecorder-android-apk/*.apk \
+              artifacts/ClassMicRecorder-ios-ipa/ClassMicRecorder-unsigned.ipa \
+              --clobber
+          else
+            gh release create "$TAG" \
+              artifacts/ClassMicRecorder-android-apk/*.apk \
+              artifacts/ClassMicRecorder-ios-ipa/ClassMicRecorder-unsigned.ipa \
+              --title "ClassMicRecorder ${TAG}" \
+              --generate-notes
+          fi
+
+      - name: Update AltStore / SideStore source JSON and Pages bundle
+        run: |
+          python scripts/update_ios_source.py \
+            --source-json altstore-source.json \
+            --ipa artifacts/ClassMicRecorder-ios-ipa/ClassMicRecorder-unsigned.ipa \
+            --tag "${GITHUB_REF_NAME}" \
+            --repo "${{ github.repository }}" \
+            --site-dir site \
+            --web-template scripts/source_index.html
+
+      - name: Commit updated altstore-source.json back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet altstore-source.json; then
+            git add altstore-source.json
+            git commit -m "chore(release): update iOS source JSON for ${GITHUB_REF_NAME} [skip ci]"
+            git push origin main
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy updated source to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

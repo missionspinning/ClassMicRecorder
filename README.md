@@ -73,24 +73,31 @@ Android端采用`minSdk = 34`与`compileSdk = targetSdk = 35`编译，Sony Xperi
 
 首次启动请授予麦克风录音权限和通知栏显示权限。在Sony或Samsung系统设置中打开“应用 → 课堂拾音 → 电池”，将电池策略设置为“不受限制”，防止熄屏或切换多任务时系统挂起前台服务。录音文件默认保存在应用外部专属目录`Music/ClassMic/`下，可在应用内“历史录音”页切换试听干声轨与降噪轨，或点击分享按钮直接上传至Google Drive。
 
-## iPhone 17 Pro侧载安装与文件导出
+## iPhone 17 Pro软件源自动更新与侧载安装
 
-由于GitHub Actions在未配置个人付费开发者证书的情况下生成的是`ClassMicRecorder-unsigned.ipa`，在Windows电脑上可以通过Sideloadly、AltStore或SideStore完成个人Apple ID自签名侧载。
+项目已配置兼容SideStore、AltStore、Feather与ESign的标准软件源（AltSource）。添加软件源后，首次安装和后续版本更新都无需再将`.ipa`文件复制到手机，直接在手机客户端内点击安装或更新即可。
 
-**（1）在Windows上签名安装**
+**（1）通过软件源订阅与自动更新（推荐，免拷文件）**
 
-- **方式A（使用Sideloadly，操作最直接）**：在Windows电脑安装Sideloadly以及Apple官方iTunes（或Apple Devices），用USB数据线连接iPhone 17 Pro并在手机上点击“信任此电脑”。解压`ClassMicRecorder-ios-ipa.zip`后，将`ClassMicRecorder-unsigned.ipa`拖入Sideloadly，输入Apple ID并点击`Start`，按提示完成双重认证后即可安装到桌面。
-- **方式B（使用AltStore或SideStore）**：在Windows上运行AltServer将AltStore安装到iPhone，随后在手机端导入`ClassMicRecorder-unsigned.ipa`安装。如果使用SideStore，配置好本地Wi-Fi与WireGuard本地隧道后，可以直接在手机上完成无线续签。
+- **手机端一键添加网页**：在iPhone上用Safari打开 https://missionspinning.github.io/ClassMicRecorder/ ，点击页面上的`一键添加到 SideStore`、`一键添加到 AltStore`或`一键添加到 Feather`按钮即可直接完成订阅。
+- **主力软件源链接（GitHub Pages）**：`https://missionspinning.github.io/ClassMicRecorder/source.json`
+- **备用软件源链接（GitHub Raw）**：`https://raw.githubusercontent.com/missionspinning/ClassMicRecorder/main/altstore-source.json`
+- **发布新版本自动推更**：后续修改代码后，只需推送`v*`版本标签（例如`git tag v1.0.1`并执行`git push --tags`），GitHub Actions会自动将新版本号编译进`.ipa`、创建Release并同步更新上述两个软件源链接。手机打开SideStore或AltStore刷新后即可直接更新。
 
-安装完成后，打开iPhone“设置 → 通用 → VPN与设备管理”，在开发者App列表中找到你的Apple ID并点击“信任”。使用免费个人Apple ID签名的应用有效期为7天，到期前重新用Sideloadly或SideStore续签一次即可，应用内的历史录音文件不会受到影响。
+**（2）首次在Windows上配置侧载客户端或手动签名**
 
-**（2）推荐录音设置**
+- **方式A（使用SideStore或AltStore配合软件源）**：在Windows上通过AltServer安装好SideStore（或AltStore）后，按上方步骤添加软件源即可直接在手机端拉取安装`课堂拾音`。如果使用SideStore并配置好本地Wi-Fi与StosVPN，每7天的免费个人证书续签也可直接在手机端无线完成，无需连接电脑。
+- **方式B（使用Sideloadly手动安装单次IPA）**：若不使用软件源客户端，可在Windows电脑安装Sideloadly以及Apple官方iTunes（或Apple Devices），用USB数据线连接iPhone 17 Pro并点击“信任此电脑”，将`ClassMicRecorder-unsigned.ipa`拖入Sideloadly输入Apple ID签名安装。
+
+首次安装完成后，打开iPhone“设置 → 通用 → VPN与设备管理”，在开发者App列表中找到你的Apple ID并点击“信任”。使用免费个人Apple ID签名的应用有效期为7天，续签或通过软件源更新版本均不会影响应用内已保存的课堂录音文件。
+
+**（3）推荐录音设置**
 
 - **音频会话模式**：首选`measurement`（关闭系统自带语音压缩与通话回声消除，最忠实还原讲台声音）。坐在教室最后一排且讲台声音非常微弱时，可尝试切换为`videoRecording`启用远场增益曲线。
 - **麦克风与波束指向**：麦克风方向选择`后置麦 (对准讲台)`，录制时将手机背面主摄区域朝向讲台；波束指向模式选择`心形指向 (Cardioid)`，重点拾取前方讲台声音并抑制后排翻书声。
 - **采样率与封装格式**：采样率默认48,000 Hz，主轨默认保存为无损WAV以保证断电安全，辅轨可根据需要选择WAV或更省空间的M4A。
 
-**（3）通过系统“文件”应用导出到Google Drive**
+**（4）通过系统“文件”应用导出到Google Drive**
 
 iOS端已配置文档共享与原地打开权限，录音保存在应用文档目录中。打开iPhone系统的“文件”应用，进入“浏览 → 我的iPhone → 课堂拾音”，即可看到按课程名与时间命名的双轨文件。只要手机上已安装Google Drive应用并在“文件”应用的“浏览”位置中开启了Google Drive，长按录音文件或批量选中后通过分享菜单，就能直接保存到云端文件夹。你也可以在应用内的“录音库”页面使用系统分享按钮直接导出。
 

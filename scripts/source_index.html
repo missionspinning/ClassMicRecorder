@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ClassMicRecorder（课堂拾音）iOS 软件源与下载</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-light: #f8fafc;
+      --bg-dark: #0f172a;
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+      --border-light: #cbd5e1;
+      --border-dark: #334155;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #cbd5e1;
+      --brand-light: #1d4ed8;
+      --brand-dark: #60a5fa;
+      --brand-fg-light: #ffffff;
+      --brand-fg-dark: #0f172a;
+      --code-bg-light: #f1f5f9;
+      --code-bg-dark: #0b1120;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-fg: var(--brand-fg-light);
+      --code-bg: var(--code-bg-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-fg: var(--brand-fg-dark);
+        --code-bg: var(--code-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-fg: light-dark(var(--brand-fg-light), var(--brand-fg-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-inline-size: 680px;
+      margin-inline: auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      margin-block-end: 24px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      font-size: 1.125rem;
+      margin: 0 0 12px;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-block-end: 16px;
+    }
+
+    .btn-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      margin-block-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 44px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background-color: var(--brand);
+      color: var(--brand-fg);
+      border-color: transparent;
+    }
+
+    :where(a:any-link, button, input):focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 3px;
+    }
+
+    .field-group {
+      margin-block-top: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-block-end: 6px;
+      color: var(--text);
+    }
+
+    .copy-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .copy-row input {
+      flex: 1 1 260px;
+      min-block-size: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--code-bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+
+    .status-msg {
+      min-block-size: 1.5em;
+      margin-block-top: 8px;
+      margin-block-end: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    footer {
+      margin-block-top: 24px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--brand);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ClassMicRecorder（课堂拾音）软件源</h1>
+      <p>当前版本 v__APP_VERSION__ · 面向大教室远场授课的双轨降噪录音应用</p>
+    </header>
+
+    <main>
+      <div class="card">
+        <h2>一、iOS 一键添加软件源（免拷 IPA，自动检测更新）</h2>
+        <p>在 iPhone 上用 Safari 打开本页，点击下方对应客户端按钮即可直接订阅软件源。后续发布新版本时，打开客户端即可在手机端直接更新。</p>
+        <div class="btn-grid">
+          <a class="btn btn-primary" href="sidestore://source?url=__SOURCE_URL__">一键添加到 SideStore</a>
+          <a class="btn" href="altstore://source?url=__SOURCE_URL__">一键添加到 AltStore</a>
+          <a class="btn" href="feather://source/__SOURCE_URL__">一键添加到 Feather</a>
+        </div>
+
+        <div class="field-group">
+          <label for="primary-source-url">主力软件源链接（GitHub Pages，兼容 SideStore / AltStore / Feather / ESign）</label>
+          <div class="copy-row">
+            <input id="primary-source-url" type="text" readonly value="__SOURCE_URL__">
+            <button type="button" class="btn" data-copy-target="primary-source-url" data-copy-name="主力软件源链接">复制主力链接</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="raw-source-url">备用软件源链接（GitHub Raw）</label>
+          <div class="copy-row">
+            <input id="raw-source-url" type="text" readonly value="__RAW_SOURCE_URL__">
+            <button type="button" class="btn" data-copy-target="raw-source-url" data-copy-name="备用软件源链接">复制备用链接</button>
+          </div>
+        </div>
+
+        <p id="copy-status" class="status-msg" aria-live="polite" aria-atomic="true"></p>
+      </div>
+
+      <div class="card">
+        <h2>二、手动直链下载（Android APK 与 iOS IPA）</h2>
+        <p>如需直接下载安装包文件（含 Sony Xperia 1 IV 与 Samsung Galaxy Tab S10+ 适用的已签名 APK），可前往版本发布页。</p>
+        <div class="btn-grid">
+          <a class="btn" href="__RELEASE_URL__">打开 GitHub Releases 下载页</a>
+          <a class="btn" href="__IPA_URL__">直接下载当前未签名 IPA</a>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>开源仓库：<a href="__REPO_URL__">__REPO_URL__</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("copy-status");
+    document.querySelectorAll("button[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const input = document.getElementById(btn.getAttribute("data-copy-target"));
+        const label = btn.getAttribute("data-copy-name") || "链接";
+        if (!input) return;
+        try {
+          await navigator.clipboard.writeText(input.value);
+          statusEl.textContent = "已复制" + label + "到剪贴板。";
+        } catch {
+          input.focus();
+          input.select();
+          document.execCommand("copy");
+          statusEl.textContent = "已选中并复制" + label + "。";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
