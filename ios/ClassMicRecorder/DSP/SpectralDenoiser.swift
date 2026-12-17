@@ -226,18 +226,19 @@ final class SpectralDenoiser {
             } else {
                 let currentNoise = noisePSD[k]
                 if p < currentNoise {
-                    // Track drops rapidly so noise floor adapts downward cleanly
-                    noisePSD[k] = 0.85 * currentNoise + 0.15 * p
-                } else if p < 2.5 * currentNoise {
+                    // Track drops cleanly without severe downward bias
+                    noisePSD[k] = 0.92 * currentNoise + 0.08 * p
+                } else if p < 3.0 * currentNoise {
                     // Gently adapt upward when signal stays near stationary noise floor
-                    noisePSD[k] = 0.992 * currentNoise + 0.008 * p
+                    noisePSD[k] = 0.975 * currentNoise + 0.025 * p
                 } else {
                     // Speech likely present: freeze noise floor almost completely
-                    noisePSD[k] = 0.9995 * currentNoise + 0.0005 * p
+                    noisePSD[k] = 0.9998 * currentNoise + 0.0002 * p
                 }
             }
 
-            let estNoise = max(noisePSD[k], 1e-12)
+            // Compensate downward bias of asymmetric minimum-controlled noise floor tracking
+            let estNoise = max(noisePSD[k] * 2.0, 1e-12)
             let subtracted = p - clampedAlpha * estNoise
             let rawGain = p > 1e-12 ? max(clampedFloor, min(1.0, subtracted / p)) : clampedFloor
             let smoothGain = max(clampedFloor, min(1.0, 0.65 * previousGain[k] + 0.35 * rawGain))

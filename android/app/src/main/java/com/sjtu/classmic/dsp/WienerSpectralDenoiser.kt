@@ -105,7 +105,7 @@ class WienerSpectralDenoiser(
                 noisePower[k] = prevNoise + rate * (power - prevNoise)
             }
 
-            val nPow = max(noisePower[k], EPSILON)
+            val nPow = max(noisePower[k] * NOISE_BIAS_COMPENSATION, EPSILON)
             val cleanPower = max(power - alpha * nPow, 0f)
             val wienerGain = cleanPower / (cleanPower + nPow + EPSILON)
             val boundedGain = max(wienerGain, gainFloor)
@@ -143,10 +143,11 @@ class WienerSpectralDenoiser(
     companion object {
         private const val EPSILON = 1e-10f
         private const val WARMUP_FRAMES = 8L
-        private const val SPEECH_RATIO_THRESHOLD = 2.2f
-        private const val NOISE_DECAY_RATE = 0.12f
-        private const val NOISE_SLOW_RISE_RATE = 0.015f
-        private const val NOISE_SPEECH_HOLD_RATE = 0.0015f
+        private const val SPEECH_RATIO_THRESHOLD = 3.0f
+        private const val NOISE_DECAY_RATE = 0.08f
+        private const val NOISE_SLOW_RISE_RATE = 0.025f
+        private const val NOISE_SPEECH_HOLD_RATE = 0.0002f
+        private const val NOISE_BIAS_COMPENSATION = 2.2f
         private const val GAIN_SMOOTH_ALPHA = 0.45f
     }
 }

@@ -31,7 +31,8 @@ object DynamicProcessor {
             val ax = abs(x)
             if (ax > SOFT_CLIP_KNEE) {
                 val excess = (ax - SOFT_CLIP_KNEE) / SOFT_CLIP_HEADROOM
-                buffer[i] = sign(x) * (SOFT_CLIP_KNEE + SOFT_CLIP_HEADROOM * tanh(excess.toDouble()).toFloat())
+                val clipped = sign(x) * (SOFT_CLIP_KNEE + SOFT_CLIP_HEADROOM * tanh(excess.toDouble()).toFloat())
+                buffer[i] = clipped.coerceIn(-0.9999f, 0.9999f)
             }
         }
     }
