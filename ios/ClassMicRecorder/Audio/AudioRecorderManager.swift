@@ -362,7 +362,7 @@ final class AudioRecorderManager: ObservableObject {
         errorMessage = nil
         statusBanner = nil
 
-        let handlePermission: (Bool) -> Void = { [weak self] granted in
+        let handlePermission: @Sendable (Bool) -> Void = { [weak self] granted in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if granted {
@@ -376,7 +376,7 @@ final class AudioRecorderManager: ObservableObject {
         if #available(iOS 17.0, *) {
             AVAudioApplication.requestRecordPermission(completionHandler: handlePermission)
         } else {
-            AVAudioSession.sharedInstance().requestRecordPermission(completionHandler: handlePermission)
+            AVAudioSession.sharedInstance().requestRecordPermission(handlePermission)
         }
     }
 
